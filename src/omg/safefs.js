@@ -9,6 +9,7 @@
 // the gap in which a file could be swapped for a link between "check" and "use".
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 export class SafeFsError extends Error {
   constructor(code, message) { super(message); this.name = 'SafeFsError'; this.code = code; }
@@ -182,13 +183,36 @@ export function writeFileInside(root, rel, content, { overwrite = false, hook } 
   if (st && !overwrite) fail('export.exists', 'The file already exists.');
   if (st && !st.isFile()) fail('file.type', 'The target is not a regular file.');
   if (hook) hook(dest);
-  const flags = overwrite ? C.O_WRONLY | C.O_CREAT | C.O_TRUNC | NOFOLLOW : C.O_WRONLY | C.O_CREAT | C.O_EXCL;
+  const data = Buffer.from(content, 'utf8');
+  if (!overwrite) {
+    // O_EXCL never opens an existing entry of any kind (file, symlink, dangling link) on any OS, so nothing can be followed.
+    let fd;
+    try { fd = fs.openSync(dest, C.O_WRONLY | C.O_CREAT | C.O_EXCL, 0o644); }
+    catch (e) { return fail(e.code === 'EEXIST' ? 'export.exists' : 'file.open', e.code === 'EEXIST' ? 'The file already exists.' : 'The file could not be written safely.'); }
+    try { fs.writeSync(fd, data); } finally { fs.closeSync(fd); }
+    return;
+  }
+  // Overwrite: never open the destination for writing. Truncating "dest" in place would follow a link that was swapped in
+  // after the checks above, and Windows has no O_NOFOLLOW to stop that. Instead write a brand-new file (O_EXCL, so it cannot
+  // be an existing link) in the verified folder and rename it over the destination. rename replaces the directory entry
+  // itself: if dest has become a symlink or junction, the link is replaced and its target is never opened or modified.
+  const tmp = path.join(dir, `.omg-tmp-${process.pid}-${crypto.randomBytes(8).toString('hex')}`);
   let fd;
-  try { fd = fs.openSync(dest, flags, 0o644); }
-  catch (e) { return fail(e.code === 'EEXIST' ? 'export.exists' : e.code === 'ELOOP' ? 'path.link' : 'file.open', 'The file could not be written safely.'); }
+  try { fd = fs.openSync(tmp, C.O_WRONLY | C.O_CREAT | C.O_EXCL, 0o644); }
+  catch { return fail('file.open', 'The file could not be written safely.'); }
+  let done = false;
   try {
-    const stFd = fs.fstatSync(fd);
-    if (!stFd.isFile()) fail('file.type', 'The target is not a regular file.');
-    fs.writeSync(fd, Buffer.from(content, 'utf8'));
-  } finally { fs.closeSync(fd); }
+    try { fs.writeSync(fd, data); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    // The folder must still be the verified one (a parent swapped for a junction would redirect the temp file and the rename).
+    const realDir = fs.realpathSync.native(dir);
+    if (!isInside(realRoot, realDir) || norm(realDir) !== norm(dir)) fail('path.outside', 'That path is outside the chosen folder.');
+    let now = null;
+    try { now = fs.lstatSync(dest); } catch { /* removed meanwhile: just create it */ }
+    if (now && now.isSymbolicLink()) fail('path.link', 'The target became a link, which is not allowed.');
+    if (now && !now.isFile()) fail('file.type', 'The target is not a regular file.');
+    fs.renameSync(tmp, dest);
+    done = true;
+  } finally {
+    if (!done) { try { fs.unlinkSync(tmp); } catch { /* already gone */ } }
+  }
 }

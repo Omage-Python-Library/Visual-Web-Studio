@@ -171,3 +171,39 @@ test('REGRESSION (app Files panel and preview server): containedPath refuses esc
   assert.equal(code(() => containedPath(root, 'dangling/x.txt')), 'path.link');
   assert.equal(containedPath(root, ''), root);
 });
+
+// ---- Windows write race (CI finding): overwrite must never open the destination for writing ----
+test('REGRESSION (race, all platforms): overwrite never writes through a link swapped in after the checks; no temp files left', needLink, () => {
+  const { base, secret } = mk(); const out = path.join(base, 'out2'); fs.mkdirSync(out);
+  fs.writeFileSync(path.join(out, 'f.txt'), 'old');
+  const target = path.join(secret, 'passwd.txt');
+  const swap = (dest) => { fs.rmSync(dest); fs.symlinkSync(target, dest); };
+  code(() => writeFileInside(out, 'f.txt', 'PWNED', { overwrite: true, hook: swap }));
+  assert.equal(fs.readFileSync(target, 'utf8'), 'TOP-SECRET', 'the file behind the link must be untouched');
+  assert.deepEqual(fs.readdirSync(out).filter((n) => n.startsWith('.omg-tmp-')), [], 'no temporary file is left behind');
+});
+test('REGRESSION (race): non-overwrite create with a link swapped in is refused, target untouched', needLink, () => {
+  const { base, secret } = mk(); const out = path.join(base, 'out3'); fs.mkdirSync(out);
+  const target = path.join(secret, 'passwd.txt');
+  const c = code(() => writeFileInside(out, 'n.txt', 'PWNED', { overwrite: false, hook: (d) => fs.symlinkSync(target, d) }));
+  assert.equal(c, 'export.exists');
+  assert.equal(fs.readFileSync(target, 'utf8'), 'TOP-SECRET');
+});
+test('overwrite: legitimate files are replaced, new files created, nothing else left in the folder', () => {
+  const { base } = mk(); const out = path.join(base, 'out4'); fs.mkdirSync(out);
+  writeFileInside(out, 'a.txt', 'one');
+  writeFileInside(out, 'a.txt', 'two', { overwrite: true });
+  writeFileInside(out, 'sub/b.txt', 'new', { overwrite: true });
+  assert.equal(fs.readFileSync(path.join(out, 'a.txt'), 'utf8'), 'two');
+  assert.equal(fs.readFileSync(path.join(out, 'sub/b.txt'), 'utf8'), 'new');
+  assert.deepEqual(fs.readdirSync(out).sort(), ['a.txt', 'sub']);
+  assert.equal(code(() => writeFileInside(out, 'a.txt', 'x')), 'export.exists');
+});
+test('overwrite does not write through a hard link to a file outside the folder', () => {
+  const { base, secret } = mk(); const out = path.join(base, 'out5'); fs.mkdirSync(out);
+  const target = path.join(secret, 'passwd.txt');
+  try { fs.linkSync(target, path.join(out, 'h.txt')); } catch { return; /* hard links unavailable here */ }
+  writeFileInside(out, 'h.txt', 'PWNED', { overwrite: true });
+  assert.equal(fs.readFileSync(target, 'utf8'), 'TOP-SECRET');
+  assert.equal(fs.readFileSync(path.join(out, 'h.txt'), 'utf8'), 'PWNED');
+});
