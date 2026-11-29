@@ -26,7 +26,7 @@ function Start-AndCheck($exe, $label) {
   try {
     Start-Sleep -Seconds 15
     $p.Refresh()
-    Assert (-not $p.HasExited) "$label: process still running after 15 s"
+    Assert (-not $p.HasExited) "${label}: process still running after 15 s"
     if ($p.MainWindowHandle -ne 0) { Pass "$label: main window exists" } else { Write-Host "NOTE  $label: no main window handle (not a failure on a headless runner)" }
   } finally {
     if (-not $p.HasExited) { & taskkill /PID $p.Id /T /F | Out-Null }
