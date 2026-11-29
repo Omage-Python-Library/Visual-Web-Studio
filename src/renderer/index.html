@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: file: https: http:; font-src 'self' data: file: https:; frame-src about: data: omg-ext:; connect-src 'none'">
+  <title>Front Simple Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="menubar">
+    <img class="logo" src="../../assets/logo.svg" alt="" width="26" height="26">
+    <span class="brand">Front Simple Studio</span>
+    <nav id="menus" aria-label="Main menu"></nav>
+    <span class="spacer"></span>
+    <span id="fileInfo" class="fileinfo"></span>
+  </header>
+
+  <div id="toolbar" role="toolbar" aria-label="Toolbar">
+    <div class="tgroup">
+      <button class="ib" data-action="new" title="New project (Ctrl+N)"><i data-icon="file"></i></button>
+      <button class="ib" data-action="open" title="Open an HTML file (Ctrl+O)"><i data-icon="folder"></i></button>
+      <button class="ib" data-action="save" title="Save (Ctrl+S)"><i data-icon="save"></i></button>
+    </div>
+    <div class="tgroup">
+      <button class="ib" data-action="undo" id="btnUndo" title="Undo (Ctrl+Z)"><i data-icon="undo"></i></button>
+      <button class="ib" data-action="redo" id="btnRedo" title="Redo (Ctrl+Shift+Z)"><i data-icon="redo"></i></button>
+    </div>
+    <div class="tgroup">
+      <button class="ib" data-action="cut" title="Cut element (Ctrl+X)"><i data-icon="scissors"></i></button>
+      <button class="ib" data-action="copy" title="Copy element (Ctrl+C)"><i data-icon="copy"></i></button>
+      <button class="ib" data-action="paste" title="Paste element (Ctrl+V)"><i data-icon="clipboard"></i></button>
+    </div>
+    <div class="tgroup" id="bpGroup" role="group" aria-label="Screen size being edited"></div>
+    <div class="tgroup">
+      <input id="deviceWidth" class="numbox" type="number" min="240" max="3000" step="10" title="Preview width in px">
+      <span id="editScope" class="scope"></span>
+    </div>
+    <div class="tgroup">
+      <button class="ib prev" data-action="preview" title="Preview in a window with working scripts. It refreshes by itself (F5)"><i data-icon="play"></i><span>Preview</span></button>
+      <button class="ib prev" data-action="browser" title="Open the live preview in your web browser. It refreshes by itself"><i data-icon="globe"></i></button>
+    </div>
+    <span class="spacer"></span>
+    <div class="tgroup">
+      <button class="ib toggle" id="btnOutlines" title="Show outlines around all elements"><i data-icon="outlines"></i></button>
+      <button class="ib toggle" id="btnRulers" title="Show rulers and guides"><i data-icon="ruler"></i></button>
+      <button class="ib toggle" id="btnCode" title="Show or hide the code panels (Ctrl+`)"><i data-icon="code"></i></button>
+      <select id="zoomSelect" class="zoom" title="Zoom">
+        <option value="fit">Fit</option>
+        <option value="0.5">50%</option>
+        <option value="0.75">75%</option>
+        <option value="1">100%</option>
+        <option value="1.5">150%</option>
+        <option value="2">200%</option>
+      </select>
+      <button class="ib" id="btnTheme" title="Switch light / dark theme"><i data-icon="moon"></i></button>
+    </div>
+  </div>
+
+  <nav id="rail" aria-label="Tools">
+    <button class="rb tool" data-tool="select" title="Select (V): click to select, drag to reorder"><i data-icon="pointer" data-size="18"></i></button>
+    <button class="rb tool" data-tool="free" title="Free move (M): drag to nudge with CSS left/top"><i data-icon="move" data-size="18"></i></button>
+    <button class="rb tool" data-tool="text" title="Text (T): click text to edit it"><i data-icon="type" data-size="18"></i></button>
+    <button class="rb tool" data-tool="interact" title="Test (I): use the page like a visitor. Click, hover, type in fields"><i data-icon="hand" data-size="18"></i></button>
+    <div class="rsep"></div>
+    <button class="rb add" data-add="container" title="Add container"><i data-icon="square" data-size="18"></i></button>
+    <button class="rb add" data-add="table" title="Add table"><i data-icon="table" data-size="18"></i></button>
+    <div class="rsep"></div>
+    <button class="rb add" data-add="image" title="Add image"><i data-icon="image" data-size="18"></i></button>
+    <button class="rb add" data-add="link" title="Add link"><i data-icon="link" data-size="18"></i></button>
+    <button class="rb add" data-add="ul" title="Add list"><i data-icon="list" data-size="18"></i></button>
+  </nav>
+
+  <aside id="left" class="zone" data-zone="left"><div class="ztabs"></div><div class="zbody"></div></aside>
+
+  <main id="center">
+    <div id="canvasArea">
+      <div id="rulerCorner"></div>
+      <canvas id="rulerTop"></canvas>
+      <canvas id="rulerLeft"></canvas>
+      <div id="markTop" class="mark"></div>
+      <div id="markLeft" class="mark"></div>
+      <div id="viewport">
+        <div id="stageOuter">
+          <div id="stage">
+            <iframe id="frame" sandbox="allow-same-origin allow-forms" title="Page preview"></iframe>
+            <div id="overlay">
+              <div id="hoverBox" class="box hover"></div>
+              <div id="hoverLabel" class="chip hover"></div>
+              <div id="selBox" class="box sel">
+                <div id="selLabel" class="chip sel"></div>
+                <div class="handle" data-dir="e" title="Drag to change width"></div>
+                <div class="handle" data-dir="s" title="Drag to change height"></div>
+                <div class="handle" data-dir="se" title="Drag to change width and height"></div>
+              </div>
+              <div id="quickBar" class="quickbar"></div>
+              <div id="dropBox" class="box drop"></div>
+              <div id="dropLabel" class="chip drop"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="guideLayer"></div>
+      <div id="canvasHint"></div>
+      <div id="dropLeft" class="dropedge left">Move panel to the left</div>
+      <div id="dropRight" class="dropedge right">Move panel to the right</div>
+      <div id="dropBottom" class="dropedge bottom">Move panel to the bottom</div>
+    </div>
+    <div id="splitBottom" class="splitter h"></div>
+    <section id="bottom" class="zone" data-zone="bottom"><div class="ztabs"></div><div class="zbody"></div></section>
+  </main>
+
+  <aside id="right" class="zone" data-zone="right"><div class="ztabs"></div><div class="zbody"></div></aside>
+
+  <div id="splitLeft" class="splitter v"></div>
+  <div id="splitRight" class="splitter v"></div>
+
+  <footer id="statusbar">
+    <span id="stReady" class="st"><span class="dot ok"></span><span id="stReadyText">Ready</span></span>
+    <span class="st">Project: <b id="stProject">untitled</b></span>
+    <span class="st">Device: <b id="stDevice"></b></span>
+    <button id="stProblems" class="st stbtn" title="Show problems found in the page"></button>
+    <span class="spacer"></span>
+    <button id="stSafe" class="st stbtn hidden" title="Extensions are paused. Click to open the Extensions Manager">Safe Mode</button>
+    <span class="st">Selected: <b id="stSelected" class="pinkText">none</b></span>
+    <span class="st" id="stSize"></span>
+    <span class="st">v0.3.0</span>
+  </footer>
+</div>
+
+<!-- Panels live here until the dock puts them into a zone or a window. -->
+<div id="panelStore" class="hidden">
+  <section class="panel" id="panel-elements">
+    <div class="pbody pad">
+      <div class="searchbox"><i data-icon="search" data-size="14"></i><input id="paletteSearch" type="text" placeholder="Search elements (try: video, table, button)" spellcheck="false"></div>
+      <div id="paletteGrid"></div>
+      <p class="tip">Click to add inside the selected element, or drag onto the page. Hover a tag for a short explanation.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-layers">
+    <div class="pbody pad"><div id="layerTree" role="tree"></div></div>
+  </section>
+
+  <section class="panel" id="panel-files">
+    <div class="phead">
+      <span id="wsName" class="wsname">No folder opened</span>
+      <span class="spacer"></span>
+      <button class="ib sm" id="wsOpen" title="Open a project folder"><i data-icon="folder" data-size="15"></i></button>
+      <button class="ib sm" id="wsNewFile" title="New file"><i data-icon="filenew" data-size="15"></i></button>
+      <button class="ib sm" id="wsNewFolder" title="New folder"><i data-icon="foldernew" data-size="15"></i></button>
+      <button class="ib sm" id="wsImport" title="Import files from your computer into the selected folder"><i data-icon="upload" data-size="15"></i></button>
+      <button class="ib sm" id="wsRefresh" title="Refresh"><i data-icon="refresh" data-size="15"></i></button>
+    </div>
+    <div class="pbody pad">
+      <div id="fileEmpty" class="empty">
+        <b>Work with a whole folder</b>
+        <p>Open a folder to see your pages, styles, images and fonts, create and rename files, and drag images straight onto the page.</p>
+        <button class="primarybtn" id="wsOpen2">Open folder...</button>
+      </div>
+      <div id="fileTree" role="tree"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-props">
+    <div class="pbody"><div id="props"></div></div>
+  </section>
+
+  <section class="panel" id="panel-html">
+    <div class="phead">
+      <span class="dot cyan"></span><span class="ptitle">index.html</span>
+      <span class="spacer"></span><span class="status" id="statusHtml"></span>
+      <button class="textbtn" data-code="format" title="Rewrite both editors from the page, clean and optimized">Format</button>
+      <button class="textbtn" data-code="copy-html" title="Copy the HTML">Copy</button>
+      <button class="textbtn" data-code="save" title="Save the project files">Save file...</button>
+      <span class="count" id="countHtml"></span>
+    </div>
+    <div class="ed" id="edHtml"></div>
+  </section>
+
+  <section class="panel" id="panel-css">
+    <div class="phead">
+      <span class="dot pink"></span><span class="ptitle" id="cssTitle">style.css</span>
+      <span class="spacer"></span><span class="status" id="statusCss"></span>
+      <button class="textbtn" data-code="format" title="Rewrite both editors from the page, clean and optimized">Format</button>
+      <button class="textbtn" data-code="copy-css" title="Copy the CSS">Copy</button>
+      <button class="textbtn" data-code="save" title="Save the project files">Save file...</button>
+      <span class="count" id="countCss"></span>
+    </div>
+    <div class="ed" id="edCss"></div>
+  </section>
+
+  <section class="panel" id="panel-problems">
+    <div class="phead"><span id="problemSummary"></span><span class="spacer"></span><span class="tip nomargin">Click a problem to select the element.</span></div>
+    <div class="pbody pad"><div id="problemList"></div></div>
+  </section>
+</div>
+
+<div id="menuDropdown" class="dropdown hidden" role="menu"></div>
+<div id="contextMenu" class="dropdown hidden" role="menu"></div>
+<div id="infoCard" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

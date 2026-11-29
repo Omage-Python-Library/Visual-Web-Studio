@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quick Insert</title>
+<style>
+  body { margin: 0; padding: 12px; font: 13px system-ui, sans-serif; color: #cfd5e8; background: #121522; }
+  button { display: block; width: 100%; margin: 0 0 8px; padding: 8px; border: 0; border-radius: 6px; background: #6366f1; color: #fff; cursor: pointer; }
+  #sel { margin: 12px 0; padding: 8px; border-radius: 6px; background: #171b2b; }
+  #msg { color: #f59e0b; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<button id="h">Insert heading</button>
+<button id="p">Insert paragraph</button>
+<button id="bad">Try to insert a script (blocked)</button>
+<div id="sel">Nothing selected</div>
+<div id="msg"></div>
+<p id="count"></p>
+<script src="panel.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "id": "acme.escape",
+  "name": "Escape",
+  "description": "Points main outside the package.",
+  "version": "1.0.0",
+  "publisher": "acme",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": [],
+  "main": "../../outside.js"
+}

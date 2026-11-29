@@ -1,0 +1,11 @@
+{
+  "id": "examples.markdown-export",
+  "name": "Export Outline",
+  "description": "An exporter: saves page.html, style.css and an outline.md listing the page headings into a folder you choose.",
+  "version": "1.0.0",
+  "publisher": "examples",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": ["export.file", "editor.read"],
+  "main": "main.js",
+  "contributes": { "exporters": [{ "id": "outline", "title": "Page with outline", "extension": "md" }] }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "acme.bad-permission",
+  "name": "Bad Permission",
+  "description": "Asks for a permission that does not exist.",
+  "version": "1.0.0",
+  "publisher": "acme",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": ["editor.read", "root.everything"]
+}

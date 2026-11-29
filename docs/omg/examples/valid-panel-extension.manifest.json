@@ -1,0 +1,10 @@
+{
+  "id": "studio-labs.color-picker",
+  "name": "Colour Picker",
+  "description": "A panel for picking colours and inserting them into the editor.",
+  "version": "2.0.0-beta.1",
+  "publisher": "studio-labs",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": ["ui.panel", "storage.local", "editor.read", "editor.write"],
+  "contributes": { "panels": [{ "id": "picker", "title": "Colours", "html": "panel.html", "zone": "right" }] }
+}

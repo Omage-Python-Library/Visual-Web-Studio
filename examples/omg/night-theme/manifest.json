@@ -1,0 +1,10 @@
+{
+  "id": "examples.night-theme",
+  "name": "Night Blue Theme",
+  "description": "A declarative theme (no code) that recolours the editor with deep blue tones.",
+  "version": "1.0.0",
+  "publisher": "examples",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": [],
+  "contributes": { "themes": [{ "id": "night-blue", "title": "Night Blue", "css": "night.css", "mode": "dark" }] }
+}

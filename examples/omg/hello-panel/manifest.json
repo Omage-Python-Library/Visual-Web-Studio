@@ -1,0 +1,10 @@
+{
+  "id": "examples.hello-panel",
+  "name": "Quick Insert Panel",
+  "description": "A custom panel with buttons that insert elements (one undo step each) and shows the selected element live.",
+  "version": "1.0.0",
+  "publisher": "examples",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": ["ui.panel", "editor.read", "editor.write", "storage.local"],
+  "contributes": { "panels": [{ "id": "quick", "title": "Quick Insert", "html": "panel.html", "zone": "right" }] }
+}

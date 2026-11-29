@@ -1,0 +1,9 @@
+{
+  "id": "acme.future",
+  "name": "Future",
+  "description": "Needs a newer API than this app provides.",
+  "version": "1.0.0",
+  "publisher": "acme",
+  "engines": { "fst": "^9.0.0" },
+  "permissions": []
+}

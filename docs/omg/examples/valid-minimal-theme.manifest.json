@@ -1,0 +1,10 @@
+{
+  "id": "acme.night-theme",
+  "name": "Night Theme",
+  "description": "A declarative colour theme with no code.",
+  "version": "1.0.0",
+  "publisher": "acme",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": [],
+  "contributes": { "themes": [{ "id": "night", "title": "Night", "css": "night.css", "mode": "dark" }] }
+}

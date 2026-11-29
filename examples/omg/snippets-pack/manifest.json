@@ -1,0 +1,16 @@
+{
+  "id": "examples.snippets-pack",
+  "name": "Snippets and Templates",
+  "description": "Declarative extension: two snippets you can insert into a page, and a starter template for File, New.",
+  "version": "1.0.0",
+  "publisher": "examples",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": [],
+  "contributes": {
+    "snippets": [
+      { "id": "cta", "title": "Call to action", "html": "<section class=\"cta\"><h2>Ready to start?</h2><p>Tell visitors what to do next.</p><a class=\"btn\" href=\"#\">Get started</a></section>" },
+      { "id": "quote", "title": "Quote block", "html": "<blockquote><p>A short quotation goes here.</p><footer>Someone Important</footer></blockquote>" }
+    ],
+    "templates": [{ "id": "one-pager", "title": "One-page profile", "description": "A tiny profile page with a photo area and links.", "html": "templates/profile.html", "css": "templates/profile.css" }]
+  }
+}

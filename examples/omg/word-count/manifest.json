@@ -1,0 +1,11 @@
+{
+  "id": "examples.word-count",
+  "name": "Word Count",
+  "description": "Adds a command (Ctrl+Alt+W) that counts the words on the page and remembers the last count.",
+  "version": "1.0.0",
+  "publisher": "examples",
+  "engines": { "fst": "^1.0.0" },
+  "permissions": ["ui.command", "ui.notify", "editor.read", "storage.local"],
+  "main": "main.js",
+  "contributes": { "commands": [{ "id": "count", "title": "Count words", "shortcut": "Ctrl+Alt+W" }] }
+}

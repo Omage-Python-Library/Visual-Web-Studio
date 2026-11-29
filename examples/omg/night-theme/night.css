@@ -1,0 +1,10 @@
+/* Themes may only set CSS custom properties on the root. */
+:root, [data-theme="dark"] {
+  --bg: #0a1020;
+  --panel: #0f1830;
+  --panel2: #142040;
+  --line: #22335e;
+  --accent: #38bdf8;
+  --accent-soft: rgba(56, 189, 248, .18);
+  --primary: #3b82f6;
+}

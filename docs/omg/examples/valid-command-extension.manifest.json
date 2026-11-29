@@ -1,0 +1,11 @@
+{
+  "id": "acme.word-count",
+  "name": "Word Count",
+  "description": "Adds a command that counts the words in the open file.",
+  "version": "0.2.1",
+  "publisher": "acme",
+  "engines": { "fst": ">=1.0.0 <2.0.0" },
+  "permissions": ["ui.command", "ui.notify", "editor.read"],
+  "main": "dist/main.js",
+  "contributes": { "commands": [{ "id": "count", "title": "Count words" }] }
+}

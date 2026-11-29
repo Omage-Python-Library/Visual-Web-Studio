@@ -1,0 +1,62 @@
+{
+  "name": "front-simple-studio",
+  "productName": "Front Simple Studio",
+  "version": "0.3.0",
+  "description": "Visual no-code editor for HTML and CSS. Build web pages by clicking and dragging.",
+  "main": "src/main/main.cjs",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js test/omg/*.test.js",
+    "dist": "electron-builder --win",
+    "test:e2e": "electron --no-sandbox test/e2e.cjs",
+    "build:installer": "electron-builder --win nsis --x64 --publish never",
+    "build:portable": "electron-builder --win zip --x64 --publish never",
+    "build:win": "electron-builder --win nsis zip --x64 --publish never",
+    "test:omg": "node --test test/omg/*.test.js",
+    "omg:pack": "node scripts/omg/pack.mjs --all",
+    "test:omg:e2e": "electron --no-sandbox test/omg-e2e.cjs"
+  },
+  "dependencies": {
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^25.1.8",
+    "yazl": "3.3.1"
+  },
+  "build": {
+    "appId": "com.frontsimple.studio",
+    "productName": "Visual Web Studio",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Visual-Web-Studio-Portable-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Visual Web Studio",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Visual-Web-Studio-Setup-${version}.${ext}"
+    }
+  }
+}
